@@ -1,0 +1,457 @@
+Estrutura de Controle de Peças em C (Fila e Pilha)
+ 1.  Definição das Estruturas de Dados
+
+// piece_control.h
+
+#define MAX_QUEUE_SIZE 5 // Tamanho da fila de peças futuras
+#define MAX_STACK_SIZE 1 // Apenas uma peça pode ser reservada
+
+// 1. Estrutura da Peça
+typedef struct {
+    int id;               // Identificador único da peça
+    char name[20];        // Nome/Tipo da peça (ex: 'Bloco I', 'Bloco L')
+    int colorCode;        // Código de cor (para visualização futura)
+} Piece;
+
+// 2. Estrutura da Fila de Peças Futuras
+typedef struct {
+    Piece data[MAX_QUEUE_SIZE]; // Vetor de peças
+    int front;                  // Índice da frente (saída)
+    int rear;                   // Índice da traseira (entrada)
+    int count;                  // Número atual de elementos
+} FutureQueue;
+
+// 3. Estrutura da Pilha de Peças Reservadas (Hold)
+typedef struct {
+    Piece data[MAX_STACK_SIZE]; // Vetor (tamanho 1)
+    int top;                    // Índice do topo (entrada/saída)
+} ReserveStack;
+
+2.  Funções de Operação (Lógica do Jogo)
+
+// Implementação base da Fila
+void initializeQueue(FutureQueue *q) {
+    q->front = 0;
+    q->rear = -1;
+    q->count = 0;
+}
+
+int isQueueFull(FutureQueue *q) {
+    return q->count == MAX_QUEUE_SIZE;
+}
+
+int isQueueEmpty(FutureQueue *q) {
+    return q->count == 0;
+}
+
+// Entrada de Peça (Nova peça gerada entra na Fila)
+void enqueue(FutureQueue *q, Piece p) {
+    if (isQueueFull(q)) {
+        printf("ERRO: Fila de pecas futuras cheia.\n");
+        return;
+    }
+    // Operadores e condicionais para movimentar a traseira
+    q->rear = (q->rear + 1) % MAX_QUEUE_SIZE;
+    q->data[q->rear] = p;
+    q->count++;
+}
+
+// Saída de Peça (Peça vai para o tabuleiro)
+Piece dequeue(FutureQueue *q) {
+    Piece empty = {0, "NULA", 0}; // Peça de retorno em caso de erro
+
+    if (isQueueEmpty(q)) {
+        printf("ERRO: Fila de pecas futuras vazia.\n");
+        return empty;
+    }
+    
+    // Armazena a peça da frente
+    Piece p = q->data[q->front];
+    
+    // Operadores e condicionais para movimentar a frente
+    q->front = (q->front + 1) % MAX_QUEUE_SIZE;
+    q->count--;
+    return p;
+}]
+
+🏗️ Estrutura de Controle de Peças em C (Fila e Pilha)
+Fui designado(a) para implementar a lógica de controle de peças do jogo, utilizando uma Fila para as peças futuras (próximas a entrar em jogo) e uma Pilha para as peças reservadas (que o jogador pode guardar e resgatar).
+
+Usaremos structs para definir as peças e as estruturas de Fila e Pilha, e funções para controlar as operações de entrada, saída e troca, garantindo a modularidade e aderência à lógica do jogo.
+
+1. 🧱 Definição das Estruturas de Dados (piece_control.h)
+Primeiro, definimos a struct para a Peça e, em seguida, as estruturas aninhadas para a Fila (baseada em vetor) e a Pilha (baseada em vetor).
+
+C
+
+// piece_control.h
+
+#define MAX_QUEUE_SIZE 5 // Tamanho da fila de peças futuras
+#define MAX_STACK_SIZE 1 // Apenas uma peça pode ser reservada
+
+// 1. Estrutura da Peça
+typedef struct {
+    int id;               // Identificador único da peça
+    char name[20];        // Nome/Tipo da peça (ex: 'Bloco I', 'Bloco L')
+    int colorCode;        // Código de cor (para visualização futura)
+} Piece;
+
+// 2. Estrutura da Fila de Peças Futuras
+typedef struct {
+    Piece data[MAX_QUEUE_SIZE]; // Vetor de peças
+    int front;                  // Índice da frente (saída)
+    int rear;                   // Índice da traseira (entrada)
+    int count;                  // Número atual de elementos
+} FutureQueue;
+
+// 3. Estrutura da Pilha de Peças Reservadas (Hold)
+typedef struct {
+    Piece data[MAX_STACK_SIZE]; // Vetor (tamanho 1)
+    int top;                    // Índice do topo (entrada/saída)
+} ReserveStack;
+2. ⚙️ Funções de Operação (Lógica do Jogo)
+As funções a seguir gerenciam as regras do jogo: jogar (usar peça da fila), reservar (trocar peça atual pela reservada) e recuperar (mover peça para a reserva).
+
+A. Funções de Suporte (Fila)
+C
+
+// Implementação base da Fila
+void initializeQueue(FutureQueue *q) {
+    q->front = 0;
+    q->rear = -1;
+    q->count = 0;
+}
+
+int isQueueFull(FutureQueue *q) {
+    return q->count == MAX_QUEUE_SIZE;
+}
+
+int isQueueEmpty(FutureQueue *q) {
+    return q->count == 0;
+}
+
+// Entrada de Peça (Nova peça gerada entra na Fila)
+void enqueue(FutureQueue *q, Piece p) {
+    if (isQueueFull(q)) {
+        printf("ERRO: Fila de pecas futuras cheia.\n");
+        return;
+    }
+    // Operadores e condicionais para movimentar a traseira
+    q->rear = (q->rear + 1) % MAX_QUEUE_SIZE;
+    q->data[q->rear] = p;
+    q->count++;
+}
+
+// Saída de Peça (Peça vai para o tabuleiro)
+Piece dequeue(FutureQueue *q) {
+    Piece empty = {0, "NULA", 0}; // Peça de retorno em caso de erro
+
+    if (isQueueEmpty(q)) {
+        printf("ERRO: Fila de pecas futuras vazia.\n");
+        return empty;
+    }
+    
+    // Armazena a peça da frente
+    Piece p = q->data[q->front];
+    
+    // Operadores e condicionais para movimentar a frente
+    q->front = (q->front + 1) % MAX_QUEUE_SIZE;
+    q->count--;
+    return p;
+}
+B. Funções de Suporte (Pilha/Reserva)
+
+// Implementação base da Pilha (Reserva)
+void initializeStack(ReserveStack *s) {
+    s->top = -1; // Pilha vazia
+}
+
+int isStackEmpty(ReserveStack *s) {
+    return s->top == -1;
+}
+
+int isStackFull(ReserveStack *s) {
+    return s->top == MAX_STACK_SIZE - 1;
+}
+
+// Empilha (Coloca a peça atual na reserva)
+void push(ReserveStack *s, Piece p) {
+    if (isStackFull(s)) {
+        printf("ERRO: Reserva ja possui uma peca. Nao e possivel reservar.\n");
+        return;
+    }
+    s->top++;
+    s->data[s->top] = p;
+}
+
+// Desempilha (Retira a peça da reserva)
+Piece pop(ReserveStack *s) {
+    Piece empty = {0, "NULA", 0};
+
+    if (isStackEmpty(s)) {
+        printf("ERRO: Reserva vazia.\n");
+        return empty;
+    }
+
+    Piece p = s->data[s->top];
+    s->top--;
+    return p;
+}
+C. Funções de Ação do Jogador (Lógica Central)
+
+// 1. ACAO: Jogar a próxima peça (Sai da Fila)
+Piece playNextPiece(FutureQueue *q) {
+    // A peça é a da frente da Fila (FIFO - First In, First Out)
+    Piece p = dequeue(q); 
+    
+    if (p.id != 0) {
+        printf("\nACAO: Jogando peca '%s' (ID: %d).\n", p.name, p.id);
+    }
+    
+    return p;
+}
+
+// 2. ACAO: Reservar (Hold) a peça atual e pegar a da reserva
+// Retorna a peça que o jogador deve começar a usar (a da reserva)
+Piece reserveAndSwap(FutureQueue *q, ReserveStack *s, Piece currentPiece) {
+    // Condicional: Se a reserva estiver vazia, apenas coloca a atual
+    if (isStackEmpty(s)) {
+        printf("\nACAO: Reserva vazia. Colocando '%s' na reserva. Jogando proxima peca da Fila.\n", currentPiece.name);
+        push(s, currentPiece);
+        return playNextPiece(q); // Pega a próxima peça da fila para jogar
+    } 
+    // Condicional: Se a reserva já tiver peça, realiza a troca
+    else {
+        printf("\nACAO: Trocando peca '%s' pela reservada.\n", currentPiece.name);
+        
+        // 1. Desempilha a peça reservada (Peça para jogar)
+        Piece reservedPiece = pop(s); 
+        
+        // 2. Empilha a peça atual (Vai para a reserva)
+        push(s, currentPiece); 
+
+🏗️ Estrutura de Controle de Peças em C (Fila e Pilha)
+Fui designado(a) para implementar a lógica de controle de peças do jogo, utilizando uma Fila para as peças futuras (próximas a entrar em jogo) e uma Pilha para as peças reservadas (que o jogador pode guardar e resgatar).
+
+Usaremos structs para definir as peças e as estruturas de Fila e Pilha, e funções para controlar as operações de entrada, saída e troca, garantindo a modularidade e aderência à lógica do jogo.
+
+1. 🧱 Definição das Estruturas de Dados (piece_control.h)
+Primeiro, definimos a struct para a Peça e, em seguida, as estruturas aninhadas para a Fila (baseada em vetor) e a Pilha (baseada em vetor).
+
+C
+
+// piece_control.h
+
+#define MAX_QUEUE_SIZE 5 // Tamanho da fila de peças futuras
+#define MAX_STACK_SIZE 1 // Apenas uma peça pode ser reservada
+
+// 1. Estrutura da Peça
+typedef struct {
+    int id;               // Identificador único da peça
+    char name[20];        // Nome/Tipo da peça (ex: 'Bloco I', 'Bloco L')
+    int colorCode;        // Código de cor (para visualização futura)
+} Piece;
+
+// 2. Estrutura da Fila de Peças Futuras
+typedef struct {
+    Piece data[MAX_QUEUE_SIZE]; // Vetor de peças
+    int front;                  // Índice da frente (saída)
+    int rear;                   // Índice da traseira (entrada)
+    int count;                  // Número atual de elementos
+} FutureQueue;
+
+// 3. Estrutura da Pilha de Peças Reservadas (Hold)
+typedef struct {
+    Piece data[MAX_STACK_SIZE]; // Vetor (tamanho 1)
+    int top;                    // Índice do topo (entrada/saída)
+} ReserveStack;
+2. ⚙️ Funções de Operação (Lógica do Jogo)
+As funções a seguir gerenciam as regras do jogo: jogar (usar peça da fila), reservar (trocar peça atual pela reservada) e recuperar (mover peça para a reserva).
+
+A. Funções de Suporte (Fila)
+C
+
+// Implementação base da Fila
+void initializeQueue(FutureQueue *q) {
+    q->front = 0;
+    q->rear = -1;
+    q->count = 0;
+}
+
+int isQueueFull(FutureQueue *q) {
+    return q->count == MAX_QUEUE_SIZE;
+}
+
+int isQueueEmpty(FutureQueue *q) {
+    return q->count == 0;
+}
+
+// Entrada de Peça (Nova peça gerada entra na Fila)
+void enqueue(FutureQueue *q, Piece p) {
+    if (isQueueFull(q)) {
+        printf("ERRO: Fila de pecas futuras cheia.\n");
+        return;
+    }
+    // Operadores e condicionais para movimentar a traseira
+    q->rear = (q->rear + 1) % MAX_QUEUE_SIZE;
+    q->data[q->rear] = p;
+    q->count++;
+}
+
+// Saída de Peça (Peça vai para o tabuleiro)
+Piece dequeue(FutureQueue *q) {
+    Piece empty = {0, "NULA", 0}; // Peça de retorno em caso de erro
+
+    if (isQueueEmpty(q)) {
+        printf("ERRO: Fila de pecas futuras vazia.\n");
+        return empty;
+    }
+    
+    // Armazena a peça da frente
+    Piece p = q->data[q->front];
+    
+    // Operadores e condicionais para movimentar a frente
+    q->front = (q->front + 1) % MAX_QUEUE_SIZE;
+    q->count--;
+    return p;
+}
+B. Funções de Suporte (Pilha/Reserva)
+C
+
+// Implementação base da Pilha (Reserva)
+void initializeStack(ReserveStack *s) {
+    s->top = -1; // Pilha vazia
+}
+
+int isStackEmpty(ReserveStack *s) {
+    return s->top == -1;
+}
+
+int isStackFull(ReserveStack *s) {
+    return s->top == MAX_STACK_SIZE - 1;
+}
+
+// Empilha (Coloca a peça atual na reserva)
+void push(ReserveStack *s, Piece p) {
+    if (isStackFull(s)) {
+        printf("ERRO: Reserva ja possui uma peca. Nao e possivel reservar.\n");
+        return;
+    }
+    s->top++;
+    s->data[s->top] = p;
+}
+
+// Desempilha (Retira a peça da reserva)
+Piece pop(ReserveStack *s) {
+    Piece empty = {0, "NULA", 0};
+
+    if (isStackEmpty(s)) {
+        printf("ERRO: Reserva vazia.\n");
+        return empty;
+    }
+
+    Piece p = s->data[s->top];
+    s->top--;
+    return p;
+}
+C. Funções de Ação do Jogador (Lógica Central)
+Aqui implementamos a lógica de troca entre a Fila e a Pilha, que representa as ações do jogador.
+
+C
+
+// 1. ACAO: Jogar a próxima peça (Sai da Fila)
+Piece playNextPiece(FutureQueue *q) {
+    // A peça é a da frente da Fila (FIFO - First In, First Out)
+    Piece p = dequeue(q); 
+    
+    if (p.id != 0) {
+        printf("\nACAO: Jogando peca '%s' (ID: %d).\n", p.name, p.id);
+    }
+    
+    return p;
+}
+
+// 2. ACAO: Reservar (Hold) a peça atual e pegar a da reserva
+// Retorna a peça que o jogador deve começar a usar (a da reserva)
+Piece reserveAndSwap(FutureQueue *q, ReserveStack *s, Piece currentPiece) {
+    // Condicional: Se a reserva estiver vazia, apenas coloca a atual
+    if (isStackEmpty(s)) {
+        printf("\nACAO: Reserva vazia. Colocando '%s' na reserva. Jogando proxima peca da Fila.\n", currentPiece.name);
+        push(s, currentPiece);
+        return playNextPiece(q); // Pega a próxima peça da fila para jogar
+    } 
+    // Condicional: Se a reserva já tiver peça, realiza a troca
+    else {
+        printf("\nACAO: Trocando peca '%s' pela reservada.\n", currentPiece.name);
+        
+        // 1. Desempilha a peça reservada (Peça para jogar)
+        Piece reservedPiece = pop(s); 
+        
+        // 2. Empilha a peça atual (Vai para a reserva)
+        push(s, currentPiece); 
+        
+        return reservedPiece; // Retorna a peça que estava na reserva
+    }
+}
+3.  Exemplo de Execução
+#include <stdio.h>
+#include "piece_control.h" // Incluir o arquivo de cabeçalho
+
+// Função auxiliar para criar peças
+Piece createPiece(int id, const char* name, int color) {
+    Piece p;
+    p.id = id;
+    p.colorCode = color;
+    // Função de entrada e saída (copiar string)
+    snprintf(p.name, 20, "%s", name);
+    return p;
+}
+
+void printStatus(FutureQueue *q, ReserveStack *s, Piece current) {
+    printf("\n--- STATUS DO JOGO ---\n");
+    printf("Peca Atual em Jogo: %s (ID: %d)\n", current.name, current.id);
+    printf("Reserva (Pilha): %s (Top: %d)\n", isStackEmpty(s) ? "Vazia" : s->data[s->top].name, s->top);
+    printf("Fila Futura: %d pecas. Proxima: %s\n", q->count, isQueueEmpty(q) ? "Vazia" : q->data[q->front].name);
+    printf("----------------------\n");
+}
+
+int main() {
+    FutureQueue queue;
+    ReserveStack stack;
+    Piece currentPiece;
+
+    // Inicialização das estruturas
+    initializeQueue(&queue);
+    initializeStack(&stack);
+
+    // 1. Preenchimento inicial da Fila
+    enqueue(&queue, createPiece(101, "I", 1));
+    enqueue(&queue, createPiece(102, "L", 2));
+    enqueue(&queue, createPiece(103, "J", 3));
+
+    // 2. Primeira ação: Jogar a próxima peça
+    currentPiece = playNextPiece(&queue);
+
+    // 3. Simulação de geração de nova peça (mantendo a fila abastecida)
+    enqueue(&queue, createPiece(104, "T", 4));
+    printStatus(&queue, &stack, currentPiece);
+
+    // 4. Ação: Reservar a peça atual (Reserva vazia)
+    // 'I' vai para a reserva, 'L' vem da fila para o jogo
+    currentPiece = reserveAndSwap(&queue, &stack, currentPiece);
+    enqueue(&queue, createPiece(105, "S", 5)); // Nova peça entra na fila
+    printStatus(&queue, &stack, currentPiece);
+
+    // 5. Ação: Trocar a peça atual (Reserva cheia)
+    // 'L' vai para a reserva, 'I' volta da reserva para o jogo
+    currentPiece = reserveAndSwap(&queue, &stack, currentPiece);
+    printStatus(&queue, &stack, currentPiece);
+
+    return 0;
+}
+
+
+        return reservedPiece; // Retorna a peça que estava na reserva
+    }
+}
+
